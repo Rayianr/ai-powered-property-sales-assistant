@@ -1,28 +1,36 @@
 <template>
     <lightning-card title={propertyName} icon-name="custom:custom85">
-        <template if:true={property}>
-            <div class="slds-var-p-around_medium">
-                <template if:true={imageUrl}>
-                    <img src={imageUrl} alt="Property Image" class="property-image slds-var-m-bottom_small"/>
+        <template lwc:if={hasError}>
+            <div class="slds-text-color_error slds-var-p-around_medium" role="alert" data-testid="error">
+                Unable to load property details. Check your access or try refreshing the record.
+            </div>
+        </template>
+        <template lwc:elseif={hasRecord}>
+            <div class="slds-var-p-around_medium" data-testid="details">
+                <template lwc:if={imageUrl}>
+                    <img src={imageUrl} alt={imageAlt} class="property-image slds-var-m-bottom_small" />
                 </template>
                 <div class="slds-grid slds-wrap">
-                    <div class="slds-col slds-size_1-of-2">
-                        <p><strong>Price:</strong> {price}</p>
-                        <p><strong>City:</strong> {city}</p>
-                        <p><strong>Type:</strong> {propertyType}</p>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <p data-testid="price"><strong>Price:</strong> {price}</p>
+                        <p data-testid="city"><strong>City:</strong> {city}</p>
+                        <p data-testid="type"><strong>Type:</strong> {propertyType}</p>
                     </div>
-                    <div class="slds-col slds-size_1-of-2">
-                        <p><strong>Bedrooms:</strong> {bedrooms}</p>
-                        <p><strong>Bathrooms:</strong> {bathrooms}</p>
-                        <p><strong>Status:</strong> {status}</p>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <p data-testid="bedrooms"><strong>Bedrooms:</strong> {bedrooms}</p>
+                        <p data-testid="bathrooms"><strong>Bathrooms:</strong> {bathrooms}</p>
+                        <p data-testid="status"><strong>Status:</strong> {status}</p>
                     </div>
                 </div>
             </div>
         </template>
-        <template if:true={error}>
-            <div class="slds-text-color_error slds-var-p-around_medium">
-                Error loading property details.
+        <template lwc:elseif={isLoading}>
+            <div class="slds-is-relative slds-var-p-around_large" data-testid="loading">
+                <lightning-spinner alternative-text="Loading property details" size="small"></lightning-spinner>
             </div>
+        </template>
+        <template lwc:else>
+            <p class="slds-var-p-around_medium" data-testid="no-record">Open a property record to see its details.</p>
         </template>
     </lightning-card>
 </template>
