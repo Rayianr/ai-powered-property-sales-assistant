@@ -5,7 +5,7 @@
     <customProperties>
         <name>ScreenProgressIndicator</name>
         <value>
-            <stringValue>{&quot;location&quot;:&quot;top&quot;,&quot;type&quot;:&quot;simple&quot;}</stringValue>
+            <stringValue>{"location":"top","type":"simple"}</stringValue>
         </value>
     </customProperties>
     <decisions>
@@ -13,15 +13,60 @@
         <label>Check Property Status</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Invalid_Showing</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Available</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Get_Property.Status__c</leftValueReference>
+                <leftValueReference>Recheck_Property.Status__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>Available</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Recheck_Property.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Start_Date_Time</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>End_Date_Time</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Start_Date_Time</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <elementReference>$Flow.CurrentDateTime</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>End_Date_Time</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <elementReference>Start_Date_Time</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Lead_Customer.recordId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -36,23 +81,23 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Create_Showing</targetReference>
+            <targetReference>Show_Conflict</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <defaultConnectorLabel>Unavailable</defaultConnectorLabel>
         <rules>
-            <name>There_is_Conflict</name>
+            <name>No_Conflict</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Check_Existing_Showings</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>propertySlotAvailable</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Show_Conflict</targetReference>
+                <targetReference>Create_Showing</targetReference>
             </connector>
-            <label>There is Conflict</label>
+            <label>Available</label>
         </rules>
     </decisions>
     <environments>Default</environments>
@@ -82,6 +127,12 @@
         <label>Create Showing</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
+        <connector>
+            <targetReference>Showing_Created</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Showing_Error</targetReference>
+        </faultConnector>
         <inputAssignments>
             <field>End_Date_Time__c</field>
             <value>
@@ -106,37 +157,21 @@
                 <stringValue>Requested</stringValue>
             </value>
         </inputAssignments>
+        <inputAssignments>
+            <field>Lead__c</field>
+            <value>
+                <elementReference>Lead_Customer.recordId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Notes__c</field>
+            <value>
+                <elementReference>Notes</elementReference>
+            </value>
+        </inputAssignments>
         <object>Showing__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
-    <recordLookups>
-        <name>Check_Existing_Showings</name>
-        <label>Check Existing Showings</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Is_There_a_Conflict</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Property__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>recordId</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Start_Date_Time__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Start_Date_Time</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Showing__c</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
     <recordLookups>
         <name>Get_Property</name>
         <label>Get Property</label>
@@ -145,6 +180,27 @@
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Showing_Details_Screen</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Property__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Recheck_Property</name>
+        <label>Recheck Property</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_Property_Status</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -168,7 +224,7 @@
         <allowPause>true</allowPause>
         <fields>
             <name>Display_The_Conflict</name>
-            <fieldText>&lt;p&gt;&lt;strong style=&quot;font-size: 26px;&quot;&gt;The selected time is unavailable. Please go back and choose another time.&lt;/strong&gt;&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;&lt;strong style="font-size: 26px;"&gt;The selected time is unavailable. Please go back and choose another time.&lt;/strong&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
             <styleProperties>
                 <verticalAlignment>
@@ -191,7 +247,7 @@
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
         <connector>
-            <targetReference>Check_Property_Status</targetReference>
+            <targetReference>Recheck_Property</targetReference>
         </connector>
         <fields>
             <name>Display_Details</name>
@@ -212,7 +268,7 @@
             <fieldText>Start Date Time</fieldText>
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>false</isRequired>
+            <isRequired>true</isRequired>
             <styleProperties>
                 <verticalAlignment>
                     <stringValue>top</stringValue>
@@ -228,7 +284,7 @@
             <fieldText>End Date Time</fieldText>
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>false</isRequired>
+            <isRequired>true</isRequired>
             <styleProperties>
                 <verticalAlignment>
                     <stringValue>top</stringValue>
@@ -297,6 +353,54 @@
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
     </screens>
+    <screens>
+        <name>Invalid_Showing</name>
+        <label>Invalid Showing</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Invalid_Showing_Text</name>
+            <fieldText>&lt;p&gt;This showing cannot be requested. Choose an available property, a lead and a future time range with the end after the start.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Showing_Created</name>
+        <label>Showing Created</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Showing_Created_Text</name>
+            <fieldText>&lt;p&gt;Showing request created. Review its status in the Showing records.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Showing_Error</name>
+        <label>Showing Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Showing_Error_Text</name>
+            <fieldText>&lt;p&gt;The request could not be saved. Check your permissions and try again; do not assume a booking was made.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
@@ -305,6 +409,39 @@
         </connector>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Check_Existing_Showings</name>
+        <label>Check property availability</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Is_There_a_Conflict</targetReference>
+        </connector>
+        <flowName>Check_Property_Availability</flowName>
+        <inputAssignments>
+            <name>propertyId</name>
+            <value>
+                <elementReference>Recheck_Property.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>startDateTime</name>
+            <value>
+                <elementReference>Start_Date_Time</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>endDateTime</name>
+            <value>
+                <elementReference>End_Date_Time</elementReference>
+            </value>
+        </inputAssignments>
+        <outputAssignments>
+            <assignToReference>propertySlotAvailable</assignToReference>
+            <name>isAvailable</name>
+        </outputAssignments>
+        <storeOutputAutomatically>false</storeOutputAutomatically>
+    </subflows>
     <variables>
         <name>recordId</name>
         <dataType>String</dataType>
@@ -346,5 +483,15 @@
         <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>propertySlotAvailable</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
     </variables>
 </Flow>
