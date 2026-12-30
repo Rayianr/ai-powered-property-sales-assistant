@@ -2,7 +2,582 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>67.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Update_Succeeded</name>
+        <label>Update Succeeded</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>success</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>message</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Lead preferences updated.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Update_Rejected</name>
+        <label>Update Rejected</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>success</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>message</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>A unique lead email and at least one valid preference are required; no changes made.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Update_Error</name>
+        <label>Update Error</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>success</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>message</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Lead preferences could not be saved. Check permissions and the supplied values.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Initialize_Lead_Update</name>
+        <label>Initialize Lead Update</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadToUpdate.Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Lead_by_Email.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Has_bedrooms</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_bedrooms</name>
+        <label>Set bedrooms</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadToUpdate.Bedrooms_Required__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>bedrooms</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Has_maxBudget</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_maxBudget</name>
+        <label>Set maxBudget</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadToUpdate.Maximum_Budget__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>maxBudget</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Has_minBudget</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_minBudget</name>
+        <label>Set minBudget</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadToUpdate.Minimum_Budget__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>minBudget</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Has_preferredCity</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_preferredCity</name>
+        <label>Set preferredCity</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadToUpdate.Preferred_City__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Trimmed_preferredCity</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Has_propertyType</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_propertyType</name>
+        <label>Set propertyType</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadToUpdate.Preferred_Property__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Trimmed_propertyType</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Has_purchaseTimeline</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_purchaseTimeline</name>
+        <label>Set purchaseTimeline</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadToUpdate.Purchase_Timeline__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Trimmed_purchaseTimeline</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Lead_by_Email</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Validate_Request</name>
+        <label>Validate Request</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Update_Rejected</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip or reject</defaultConnectorLabel>
+        <rules>
+            <name>Validate_Request_Yes</name>
+            <conditionLogic>1 AND (2 OR 3 OR 4 OR 5 OR 6 OR 7)</conditionLogic>
+            <conditions>
+                <leftValueReference>LeadEmailPresent</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>bedrooms</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>maxBudget</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>minBudget</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Present_preferredCity</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Present_propertyType</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Present_purchaseTimeline</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Lead_by_Email</targetReference>
+            </connector>
+            <label>Continue</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Found_Lead</name>
+        <label>Found Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Update_Rejected</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip or reject</defaultConnectorLabel>
+        <rules>
+            <name>Found_Lead_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Lead_by_Email.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Duplicate_Lead</targetReference>
+            </connector>
+            <label>Continue</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Validate_Effective_Budget</name>
+        <label>Validate Effective Budget</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Update_Rejected</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip or reject</defaultConnectorLabel>
+        <rules>
+            <name>Validate_Effective_Budget_Yes</name>
+            <conditionLogic>1 AND (2 OR 3) AND (4 OR 5) AND (6 OR 7) AND ((2 AND 4) OR (13 AND 14 AND 8) OR (13 AND 4 AND (9 OR 10)) OR (2 AND 14 AND (11 OR 12)))</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Duplicate_Lead.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>minBudget</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>minBudget</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <numberValue>0</numberValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>maxBudget</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>maxBudget</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <numberValue>0</numberValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>bedrooms</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>BedroomsValid</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>minBudget</leftValueReference>
+                <operator>LessThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>maxBudget</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Lead_by_Email.Maximum_Budget__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>minBudget</leftValueReference>
+                <operator>LessThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>Get_Lead_by_Email.Maximum_Budget__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Lead_by_Email.Minimum_Budget__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Lead_by_Email.Minimum_Budget__c</leftValueReference>
+                <operator>LessThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>maxBudget</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>minBudget</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>maxBudget</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Initialize_Lead_Update</targetReference>
+            </connector>
+            <label>Continue</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Has_bedrooms</name>
+        <label>Has bedrooms</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Has_maxBudget</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip or reject</defaultConnectorLabel>
+        <rules>
+            <name>Has_bedrooms_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>bedrooms</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_bedrooms</targetReference>
+            </connector>
+            <label>Continue</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Has_maxBudget</name>
+        <label>Has maxBudget</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Has_minBudget</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip or reject</defaultConnectorLabel>
+        <rules>
+            <name>Has_maxBudget_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>maxBudget</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_maxBudget</targetReference>
+            </connector>
+            <label>Continue</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Has_minBudget</name>
+        <label>Has minBudget</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Has_preferredCity</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip or reject</defaultConnectorLabel>
+        <rules>
+            <name>Has_minBudget_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>minBudget</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_minBudget</targetReference>
+            </connector>
+            <label>Continue</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Has_preferredCity</name>
+        <label>Has preferredCity</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Has_propertyType</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip or reject</defaultConnectorLabel>
+        <rules>
+            <name>Has_preferredCity_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Present_preferredCity</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_preferredCity</targetReference>
+            </connector>
+            <label>Continue</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Has_propertyType</name>
+        <label>Has propertyType</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Has_purchaseTimeline</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip or reject</defaultConnectorLabel>
+        <rules>
+            <name>Has_propertyType_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Present_propertyType</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_propertyType</targetReference>
+            </connector>
+            <label>Continue</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Has_purchaseTimeline</name>
+        <label>Has purchaseTimeline</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Update_Lead_by_Email</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip or reject</defaultConnectorLabel>
+        <rules>
+            <name>Has_purchaseTimeline_Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Present_purchaseTimeline</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_purchaseTimeline</targetReference>
+            </connector>
+            <label>Continue</label>
+        </rules>
+    </decisions>
     <environments>Default</environments>
+    <formulas>
+        <name>TrimmedLeadEmail</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!leadEmail})</expression>
+    </formulas>
+    <formulas>
+        <name>LeadEmailPresent</name>
+        <dataType>Boolean</dataType>
+        <expression>NOT(ISBLANK({!TrimmedLeadEmail}))</expression>
+    </formulas>
+    <formulas>
+        <name>BedroomsValid</name>
+        <dataType>Boolean</dataType>
+        <expression>OR(ISBLANK({!bedrooms}), AND({!bedrooms} &gt;= 0, MOD({!bedrooms}, 1) = 0))</expression>
+    </formulas>
+    <formulas>
+        <name>Trimmed_preferredCity</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!preferredCity})</expression>
+    </formulas>
+    <formulas>
+        <name>Present_preferredCity</name>
+        <dataType>Boolean</dataType>
+        <expression>NOT(ISBLANK({!Trimmed_preferredCity}))</expression>
+    </formulas>
+    <formulas>
+        <name>Trimmed_propertyType</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!propertyType})</expression>
+    </formulas>
+    <formulas>
+        <name>Present_propertyType</name>
+        <dataType>Boolean</dataType>
+        <expression>NOT(ISBLANK({!Trimmed_propertyType}))</expression>
+    </formulas>
+    <formulas>
+        <name>Trimmed_purchaseTimeline</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!purchaseTimeline})</expression>
+    </formulas>
+    <formulas>
+        <name>Present_purchaseTimeline</name>
+        <dataType>Boolean</dataType>
+        <expression>NOT(ISBLANK({!Trimmed_purchaseTimeline}))</expression>
+    </formulas>
     <interviewLabel>Update Lead Preferences {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Update Lead Preferences</label>
     <processMetadataValues>
@@ -31,14 +606,48 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Lead_by_Email</targetReference>
+            <targetReference>Found_Lead</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>Update_Error</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Email</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>leadEmail</elementReference>
+                <elementReference>TrimmedLeadEmail</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Lead</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Duplicate_Lead</name>
+        <label>Check duplicate lead email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Validate_Effective_Budget</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Update_Error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Email</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>TrimmedLeadEmail</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Id</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <elementReference>Get_Lead_by_Email.Id</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -50,58 +659,20 @@
         <label>Update Lead by Email</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Lead_by_Email.Id</elementReference>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>Bedrooms_Required__c</field>
-            <value>
-                <elementReference>bedrooms</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Maximum_Budget__c</field>
-            <value>
-                <elementReference>maxBudget</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Minimum_Budget__c</field>
-            <value>
-                <elementReference>minBudget</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Preferred_City__c</field>
-            <value>
-                <elementReference>preferredCity</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Preferred_Property__c</field>
-            <value>
-                <elementReference>propertyType</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Purchase_Timeline__c</field>
-            <value>
-                <elementReference>purchaseTimeline</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Lead</object>
+        <connector>
+            <targetReference>Update_Succeeded</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Update_Error</targetReference>
+        </faultConnector>
+        <inputReference>leadToUpdate</inputReference>
     </recordUpdates>
-    <runInMode>SystemModeWithoutSharing</runInMode>
+    <runInMode>DefaultMode</runInMode>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_Lead_by_Email</targetReference>
+            <targetReference>Validate_Request</targetReference>
         </connector>
     </start>
     <status>Active</status>
@@ -170,5 +741,13 @@
         <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>leadToUpdate</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Lead</objectType>
     </variables>
 </Flow>

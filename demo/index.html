@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Sales Assistant | Offline Product Demo</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="shell"><span class="eyebrow">PRODUCT WALKTHROUGH</span><h1>Property Sales Assistant</h1><p>Search inventory, qualify a lead, and request a showing.</p><span class="tag">Synthetic data · Offline simulation · No Salesforce connection</span></div></header>
+<main class="shell">
+<section aria-labelledby="search-title">
+<div class="section-head"><div><span class="eyebrow">01 / DISCOVERY</span><h2 id="search-title">Find available properties</h2></div><span id="result-count" role="status"></span></div>
+<form id="filters" class="filters">
+<label>City<select name="city"><option value="">Any city</option><option>Riyadh</option><option>Jeddah</option></select></label>
+<label>Property type<select name="type"><option value="">Any type</option><option>Apartment</option><option>Villa</option><option>Commercial</option></select></label>
+<label>Maximum budget (SAR)<input name="maxPrice" type="number" min="0" placeholder="Any price"></label>
+<label>Bedrooms (exact)<input name="bedrooms" type="number" min="0" step="1" placeholder="Any number"></label>
+<button class="primary" type="submit">Search</button><button id="reset" type="button">Reset filters</button>
+</form>
+<p id="search-error" role="alert" class="message"></p><div id="cards" class="cards"></div>
+</section>
+<section aria-labelledby="lead-title"><span class="eyebrow">02 / QUALIFICATION</span><h2 id="lead-title">Understand the lead</h2><label>Demo lead<select id="lead"></select></label><div id="lead-details" class="lead-details"></div><p class="muted">Rule-based completeness score from the exported Lead Qualification Flow: contact, budget, city, type, bedrooms, timeline. It is not a prediction of purchase intent.</p></section>
+<section aria-labelledby="showing-title">
+<span class="eyebrow">03 / REQUEST & CONFIRM</span><h2 id="showing-title">Schedule a showing</h2><p class="muted">Demo clock: 15 Jan 2030, 08:00 UTC. Existing request for P-101: 10:00–11:00 UTC. Try an overlap and then a slot at 11:00.</p>
+<form id="booking" class="filters"><label>Property<select name="property" id="property"></select></label>
+<label>Start (UTC)<input name="start" type="datetime-local" value="2030-01-15T10:30" required></label>
+<label>End (UTC)<input name="end" type="datetime-local" value="2030-01-15T11:30" required></label>
+<button type="submit" class="primary">Check availability</button></form>
+<p id="booking-result" role="status" class="message"></p><button id="confirm" type="button" disabled>Confirm simulated request</button>
+<h3>Showing requests in this session</h3><div class="table-wrap"><table><thead><tr><th>Request</th><th>Property</th><th>Lead</th><th>Start (UTC)</th><th>End (UTC)</th><th>Status</th></tr></thead><tbody id="showings"></tbody></table></div>
+</section>
+<aside><strong>What this demonstrates</strong><p>Optional filters, lead scoring, interval overlap, explicit confirmation and visible failure states. Nothing in this demo is sent to Salesforce; it is a local reference implementation and does not demonstrate a live Agentforce model or production performance.</p></aside>
+</main><footer class="shell">AI CAFE capstone · Portfolio review extension</footer>
+<script type="module" src="app.mjs"></script>
+</body></html>

@@ -4,6 +4,17 @@ A Salesforce capstone prototype for real estate sales teams, built during the AI
 
 **Status:** Capstone implementation and submitted deliverables; Salesforce metadata preserved in this repository. A live Salesforce org is not required to review the project, but is required to deploy or execute Agentforce and Flows.
 
+## Try the offline product walkthrough
+
+The [offline demo](demo/index.html) models selected capstone workflows with synthetic records and a deterministic clock. It is **not a live Agentforce session** and makes no calls to Salesforce. To run it locally:
+
+```bash
+npm run demo
+# Open http://127.0.0.1:8000 in your browser
+```
+
+Search the inventory, select a lead, test an overlapping showing request, then confirm a valid interval. See the [product case study and validation plan](docs/product-case-study.md) for the user journey, requirements and proposed metrics.
+
 ## Product overview
 
 Real estate sales agents need to answer property questions, qualify leads and coordinate viewings without repeatedly switching between systems. The prototype brings those workflows into a common Salesforce workspace.
@@ -57,13 +68,16 @@ These are demo and acceptance scenarios, not current test results from a live or
 force-app/main/default/
   applications/      Lightning application
   bots/              Agentforce bot metadata
-  flows/             Six business automation flows
+  flows/             Business automation flows and shared availability check
   flexipages/        Lightning record and app pages
   lwc/propertyCard/  Custom property display component and tests
   objects/           CRM object and field metadata
   dashboards/        Salesforce dashboard definitions
 deliverables/        Capstone documentation and evidence
 tasks/               Original work breakdown structure
+demo/                Standalone synthetic-data walkthrough
+tests/               Offline model, DOM and Flow metadata regression checks
+docs/                Product case study and validation plan
 ```
 
 ## Local development and validation
@@ -72,20 +86,22 @@ Salesforce CLI authentication is not needed for local Lightning Web Component un
 
 ```bash
 npm install
-npm run test:unit -- -- --runInBand
+npm run test:portfolio
 ```
 
-The Property Card suite contains six tested scenarios: missing record context, loading, record rendering (including zero values), inaccessible or empty fields, errors, and recovery. All six passed in a local Jest run; no Salesforce org was used.
+The combined command runs the existing Salesforce LWC Jest tests, Node.js/JSDOM demo tests, and Python 3 XML structure checks. It does not compile Salesforce metadata or execute real Flows. The demo can run with Python 3 alone using a local static HTTP server.
 
 For Salesforce deployment, use a separate Developer Edition or sandbox with the required Agentforce features, obtain your own credentials, and review the metadata against its feature set. This repository includes a broad export from the original training org, not a minimal, verified deployable package. Do not deploy the full export to a production org as-is. Review permissions, sharing, custom dependencies and active Flow settings first. See [Salesforce CLI documentation](https://developer.salesforce.com/tools/salesforcecli).
 
-## Product and engineering follow-up
+## Portfolio iteration
 
-- Property search currently retrieves available records but declares city, price, property type and bedroom inputs without applying them as lookup filters. Apply and validate the optional filters in a suitable Salesforce test org before advertising filtered search.
-- Check org sharing and permissions: the exported search flow runs in system mode without sharing. Validate that assistant actions return only records and fields the intended users are authorized to access.
-- Re-test overlapping viewing requests, invalid time ranges and confirmation behavior in a Salesforce environment. Do not use real customer data for test runs.
-- Measure success with proposed metrics such as property inquiry accuracy, time to schedule a viewing, lead record completeness and double-booking prevention. No production KPI results have been measured in this repository.
+- Apply optional city, budget, property type and bedroom criteria to available-property search. Preserve both existing output collection names.
+- Align screen and assistant showing requests around a common boolean-only availability check, validate the requested interval, and retain the selected lead and notes.
+- Validate agent identity and lead inputs, reject ambiguous visible email matches, and update only provided preferences.
+- Add accessible success, conflict and error states and a synthetic-data product walkthrough with repeatable tests.
+
+**Verification boundary:** 6 LWC tests, 17 offline demo tests (including a DOM interaction test), and 14 metadata structure tests pass locally. These are not live Salesforce UAT, performance benchmarks or measured customer outcomes. The implementation is a review-stage prototype; access configuration, Flow compilation and concurrent booking integrity need a Salesforce test org and validation before any production deployment.
 
 ## Credits
 
-Original capstone by Rayian Harboosh, through the AI CAFE program delivered by TheSmartBridge in collaboration with Salesforce and IBM SkillsBuild.
+Original capstone by Rayian Harboosh, through the AI CAFE program delivered by TheSmartBridge in collaboration with Salesforce and IBM SkillsBuild. The later portfolio hardening and offline walkthrough are an AI-assisted review iteration; the original submitted capstone evidence remains unchanged.

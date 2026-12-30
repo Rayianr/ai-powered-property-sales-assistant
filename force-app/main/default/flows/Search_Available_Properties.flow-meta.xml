@@ -8,16 +8,154 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
-            <assignToReference>matchingProperties</assignToReference>
+            <assignToReference>foundProperties</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>Find_Available_Properties</elementReference>
+                <elementReference>matchingProperties</elementReference>
             </value>
         </assignmentItems>
     </assignments>
+    <assignments>
+        <name>Add_Matching_Property</name>
+        <label>Add Matching Property</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>matchingProperties</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Loop_Properties</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Properties</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Matches_Requested_Criteria</name>
+        <label>Matches Requested Criteria</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Loop_Properties</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Does not match</defaultConnectorLabel>
+        <rules>
+            <name>Matches</name>
+            <conditionLogic>(1 OR 2) AND (3 OR (4 AND 5)) AND (6 OR 7) AND (8 OR (9 AND 10))</conditionLogic>
+            <conditions>
+                <leftValueReference>CityMissing</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Properties.City__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>TrimmedCity</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>maxPriceInput</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Properties.Price__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Properties.Price__c</leftValueReference>
+                <operator>LessThanOrEqualTo</operator>
+                <rightValue>
+                    <elementReference>maxPriceInput</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>TypeMissing</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Properties.Property_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>TrimmedType</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>bedroomsInput</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Properties.Bedrooms__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Properties.Bedrooms__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>bedroomsInput</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Add_Matching_Property</targetReference>
+            </connector>
+            <label>Matches all supplied criteria</label>
+        </rules>
+    </decisions>
     <environments>Default</environments>
+    <formulas>
+        <name>TrimmedCity</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!cityInput})</expression>
+    </formulas>
+    <formulas>
+        <name>TrimmedType</name>
+        <dataType>String</dataType>
+        <expression>TRIM({!propertyTypeInput})</expression>
+    </formulas>
+    <formulas>
+        <name>CityMissing</name>
+        <dataType>Boolean</dataType>
+        <expression>ISBLANK({!TrimmedCity})</expression>
+    </formulas>
+    <formulas>
+        <name>TypeMissing</name>
+        <dataType>Boolean</dataType>
+        <expression>ISBLANK({!TrimmedType})</expression>
+    </formulas>
     <interviewLabel>Search Available Properties {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Search Available Properties</label>
+    <loops>
+        <name>Loop_Properties</name>
+        <label>Loop Properties</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Find_Available_Properties</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Matches_Requested_Criteria</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Assignment_property</targetReference>
+        </noMoreValuesConnector>
+    </loops>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -44,7 +182,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Assignment_property</targetReference>
+            <targetReference>Loop_Properties</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -58,7 +196,7 @@
         <object>Property__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <runInMode>SystemModeWithoutSharing</runInMode>
+    <runInMode>DefaultMode</runInMode>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>

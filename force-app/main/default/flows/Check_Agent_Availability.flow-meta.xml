@@ -41,7 +41,7 @@
             <name>if_there_conf</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Check_Conflicting_Showings</leftValueReference>
+                <leftValueReference>Check_Conflicting_Showings.Id</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -51,6 +51,84 @@
                 <targetReference>there_conf</targetReference>
             </connector>
             <label>if there conf</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Validate_Input</name>
+        <label>Validate Input</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>there_conf</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Invalid input</defaultConnectorLabel>
+        <rules>
+            <name>Valid_Input</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>agentId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>startDateTime</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>endDateTime</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>startDateTime</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <elementReference>$Flow.CurrentDateTime</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>endDateTime</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <elementReference>startDateTime</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Active_User</targetReference>
+            </connector>
+            <label>Valid input</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Agent_Exists</name>
+        <label>Agent Exists</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>there_conf</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No active agent</defaultConnectorLabel>
+        <rules>
+            <name>Active_Agent</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Active_User.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Check_Conflicting_Showings</targetReference>
+            </connector>
+            <label>Active agent</label>
         </rules>
     </decisions>
     <environments>Default</environments>
@@ -84,6 +162,9 @@
         <connector>
             <targetReference>conf</targetReference>
         </connector>
+        <faultConnector>
+            <targetReference>there_conf</targetReference>
+        </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Agent__c</field>
@@ -117,12 +198,43 @@
         <object>Showing__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_Active_User</name>
+        <label>Get active agent user</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Agent_Exists</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>there_conf</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>agentId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <runInMode>SystemModeWithoutSharing</runInMode>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Check_Conflicting_Showings</targetReference>
+            <targetReference>Validate_Input</targetReference>
         </connector>
     </start>
     <status>Active</status>
@@ -147,7 +259,7 @@
         <isInput>false</isInput>
         <isOutput>true</isOutput>
         <value>
-            <booleanValue>true</booleanValue>
+            <booleanValue>false</booleanValue>
         </value>
     </variables>
     <variables>
